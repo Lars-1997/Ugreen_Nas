@@ -5,8 +5,8 @@ FROM python:3.12-alpine
 # Set the working directory in the container
 WORKDIR /app
 
-# Copy the requirements file into the container at /app
-COPY ./Skripts ./skripts
+# Copy the application scripts into the container
+COPY ./skripts ./skripts
 
 #command to run the script
 CMD [ "python", "-u", "./skripts/main.py" ]

@@ -39,42 +39,30 @@ while True:
         remove_unwanted_folders_from_list(files_2, folders_to_remove_2)
 
         ##############################################################
-        ###       Create a of file names without folder paths      ###
-        ##############################################################
-        # For User and Device unrelated comparisons
-        files_1_without_foldernames = remove_folders(files_1)
-        files_2_without_foldernames = remove_folders(files_2)
-        files_3_without_foldernames = remove_folders(files_3)
-
-        ##############################################################
         ###         Remove the files, that are in duplicated,      ###
         ###             followed by already existing file          ###
         ##############################################################
-        # Remove files from source_1 that are present in source_2
+        hash_cache: dict[str, str] = {}
+        size_cache: dict[str, int] = {}
+
+        # Keep source_2 copies in preference to matching source_1 copies
         files_1_cleaned = remove_existing_files(
-            files_1_without_foldernames, files_2_without_foldernames
+            files_1, files_2, source_1, source_2, hash_cache, size_cache
         )
-        # Remove files from source_1 and source_2 that are present in target
+        # Keep files already present in the target
         files_1_cleaned = remove_existing_files(
-            files_1_cleaned, files_3_without_foldernames
+            files_1_cleaned, files_3, source_1, target, hash_cache, size_cache
         )
         files_2_cleaned = remove_existing_files(
-            files_2_without_foldernames, files_3_without_foldernames
+            files_2, files_3, source_2, target, hash_cache, size_cache
         )
-
-        ##############################################################
-        ###       Remove the compared files form the OG List       ###
-        ##############################################################
-        # Remove the removed files from the original lists
-        files_1 = remove_existing_files_from_list_with_folders(files_1, files_1_cleaned)
-        files_2 = remove_existing_files_from_list_with_folders(files_2, files_2_cleaned)
 
         ##############################################################
         ###           Finally move the files to the target         ###
         ##############################################################
         # Copy files from source_1 to target
-        copy_files(files_1, source_1, target)
-        copy_files(files_2, source_2, target)
+        copy_files(files_1_cleaned, source_1, target)
+        copy_files(files_2_cleaned, source_2, target)
 
         # Check Results
         files_3 = read_all_files(target)
